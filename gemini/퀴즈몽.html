@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF4F8">
+<title>퀴즈몽</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#FFF4F8, #1E1828);
+  --card: light-dark(#FFFFFF, #2B2338);
+  --cardsh: light-dark(#F2D9E4, #120E19);
+  --ink: light-dark(#3A2E4F, #F3ECFA);
+  --muted: light-dark(#8A7D9C, #B3A6C6);
+  --line: light-dark(#F1E3EA, #3A3049);
+  --pink: #FF6F9C;
+  --pinksh: light-dark(#E2507F, #A8345A);
+  --pinkbg: light-dark(#FFE3EE, #46283A);
+  --ok: #2BA97A;
+  --okbg: light-dark(#D3F5E6, #1F3E33);
+  --no: #F0566B;
+  --nobg: light-dark(#FFE0E4, #4A2630);
+  --radius: 24px;
+}
+:root[data-theme=dark] { color-scheme: dark; }
+:root[data-theme=light] { color-scheme: light; }
+
+.t-blue   { --tbg: light-dark(#D9EEFF, #1E3247); --tsh: light-dark(#A9D2F5, #101C29); --tst: #3B8FD9; --tink: light-dark(#1F4E7A, #D3E9FF); --tacc: light-dark(#2B78C0, #8CC6FF); }
+.t-yellow { --tbg: light-dark(#FFF0C2, #3E3418); --tsh: light-dark(#F2D27A, #1F1A0B); --tst: #E8A800; --tink: light-dark(#6B4E00, #FFE9A8); --tacc: light-dark(#B98400, #FFD45C); }
+.t-mint   { --tbg: light-dark(#D3F5E6, #183A2E); --tsh: light-dark(#98E0C0, #0B1D17); --tst: #2BA97A; --tink: light-dark(#165C42, #C9F5E2); --tacc: light-dark(#1F8C63, #6FE0B2); }
+.t-purple { --tbg: light-dark(#EAE2FF, #2D2550); --tsh: light-dark(#C9B8FA, #151129); --tst: #7B5CE0; --tink: light-dark(#40299A, #E3DAFF); --tacc: light-dark(#6546CF, #B9A5FF); }
+.t-pink   { --tbg: light-dark(#FFE3EE, #46283A); --tsh: light-dark(#F7B5CC, #22121C); --tst: #FF6F9C; --tink: light-dark(#8E2550, #FFD7E6); --tacc: light-dark(#E2507F, #FF9DBE); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: 'Gowun Dodum', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 100dvh;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+.jua, h1, h2, h3, .btn, .chip { font-family: 'Jua', 'Gowun Dodum', sans-serif; font-weight: 400; }
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+
+#app { max-width: 480px; margin: 0 auto; padding: 16px 18px calc(28px + env(safe-area-inset-bottom)); min-height: 100dvh; }
+.screen { animation: pop .32s ease-out; }
+@keyframes pop { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ---------- common ---------- */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: 56px; padding: 12px 18px;
+  border-radius: 20px; font-size: 20px;
+  background: var(--pink); color: #fff;
+  box-shadow: 0 5px 0 var(--pinksh);
+  transition: transform .08s, box-shadow .08s;
+}
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--pinksh); }
+.btn.theme { background: var(--tst); box-shadow: 0 5px 0 color-mix(in srgb, var(--tst) 70%, #000); }
+.btn.theme:active { box-shadow: 0 1px 0 color-mix(in srgb, var(--tst) 70%, #000); }
+.btn.ghost { background: var(--card); color: var(--ink); box-shadow: 0 5px 0 var(--cardsh); border: 2px solid var(--line); }
+.btn.ghost:active { box-shadow: 0 1px 0 var(--cardsh); }
+.btn svg { width: 22px; height: 22px; flex: none; }
+.icon-btn {
+  width: 44px; height: 44px; border-radius: 16px; flex: none;
+  display: grid; place-items: center;
+  background: var(--card); box-shadow: 0 4px 0 var(--cardsh); border: 2px solid var(--line);
+}
+.icon-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cardsh); }
+.icon-btn svg { width: 22px; height: 22px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; font-size: 14px; background: var(--tbg); color: var(--tink); }
+.chip.ep { background: var(--pinkbg); color: var(--pinksh); }
+:root[data-theme=dark] .chip.ep { color: #FF9DBE; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .chip.ep { color: #FF9DBE; } }
+.stars { display: inline-flex; gap: 2px; }
+.stars svg { width: 16px; height: 16px; }
+.star-on { fill: #FFC531; stroke: #E8A800; }
+.star-off { fill: var(--line); stroke: var(--line); }
+
+/* ---------- home ---------- */
+.home-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.logo { margin: 0; font-size: 32px; color: var(--pink); letter-spacing: -0.5px; }
+.badges { display: flex; gap: 8px; align-items: center; }
+.badge { display: inline-flex; align-items: center; gap: 4px; height: 44px; padding: 0 12px; border-radius: 16px; background: var(--card); border: 2px solid var(--line); box-shadow: 0 4px 0 var(--cardsh); font-family: 'Jua', sans-serif; font-size: 17px; }
+.badge svg { width: 20px; height: 20px; }
+.hero { display: flex; align-items: center; gap: 10px; margin: 10px 0 18px; }
+.hero .mascot { flex: none; animation: bob 2.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+.bubble {
+  position: relative; background: var(--card); border: 2px solid var(--line);
+  border-radius: 22px; padding: 12px 16px; box-shadow: 0 4px 0 var(--cardsh);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.bubble::before {
+  content: ''; position: absolute; left: -10px; top: 50%; width: 16px; height: 16px; margin-top: -8px;
+  background: var(--card); border-left: 2px solid var(--line); border-bottom: 2px solid var(--line);
+  transform: rotate(45deg);
+}
+.bubble .big { font-family: 'Jua', sans-serif; font-size: 22px; line-height: 1.3; display: block; }
+.bubble .small { font-size: 14px; color: var(--muted); }
+.cats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.cat {
+  text-align: left; padding: 16px 14px 14px; border-radius: var(--radius);
+  background: var(--tbg); color: var(--tink); box-shadow: 0 6px 0 var(--tsh);
+  display: flex; flex-direction: column; gap: 6px; min-height: 156px;
+  transition: transform .08s, box-shadow .08s;
+}
+.cat:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--tsh); }
+.cat .ico { width: 52px; height: 52px; border-radius: 18px; background: var(--card); display: grid; place-items: center; }
+.cat .ico svg { width: 32px; height: 32px; }
+.cat .name { font-family: 'Jua', sans-serif; font-size: 22px; line-height: 1.2; margin-top: 4px; }
+.cat .sub { font-size: 13px; opacity: .85; }
+.cat .stars { margin-top: auto; }
+.random { margin-top: 20px; }
+.footer-note { margin-top: 18px; text-align: center; font-size: 13px; color: var(--muted); }
+
+/* ---------- level ---------- */
+.head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.head h2 { margin: 0; font-size: 26px; flex: 1; }
+.head h2 small { display: block; font-family: 'Gowun Dodum', sans-serif; font-size: 14px; color: var(--muted); }
+.cat-hero { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--radius); background: var(--tbg); color: var(--tink); box-shadow: 0 6px 0 var(--tsh); margin-bottom: 20px; }
+.cat-hero .ico { width: 60px; height: 60px; border-radius: 20px; background: var(--card); display: grid; place-items: center; flex: none; }
+.cat-hero .ico svg { width: 36px; height: 36px; }
+.cat-hero p { margin: 0; word-break: keep-all; }
+.levels { display: grid; gap: 14px; }
+.level {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+  padding: 16px; border-radius: var(--radius); background: var(--card);
+  border: 2px solid var(--line); box-shadow: 0 5px 0 var(--cardsh);
+}
+.level:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--cardsh); }
+.level .num { width: 54px; height: 54px; border-radius: 18px; background: var(--tbg); color: var(--tacc); display: grid; place-items: center; font-family: 'Jua', sans-serif; font-size: 22px; flex: none; }
+.level .txt { flex: 1; min-width: 0; }
+.level .ttl { font-family: 'Jua', sans-serif; font-size: 21px; display: flex; align-items: center; gap: 8px; }
+.level .desc { font-size: 14px; color: var(--muted); word-break: keep-all; }
+.level .go { color: var(--tacc); }
+.level .go svg { width: 26px; height: 26px; }
+
+/* ---------- play ---------- */
+.topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.bar { flex: 1; height: 14px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: inherit; background: var(--tst); transition: width .35s ease; }
+.count { font-family: 'Jua', sans-serif; font-size: 18px; min-width: 52px; text-align: right; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
+.chips .score { margin-left: auto; font-size: 14px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+.chips .score b { color: var(--ok); font-family: 'Jua', sans-serif; font-weight: 400; font-size: 17px; }
+.qcard {
+  background: var(--card); border: 2px solid var(--line); border-radius: 28px;
+  box-shadow: 0 6px 0 var(--cardsh); padding: 22px 20px; margin-bottom: 18px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 140px; justify-content: center;
+}
+.flag { font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; font-size: 92px; line-height: 1.1; }
+.qtext { margin: 0; font-family: 'Jua', sans-serif; font-size: 24px; line-height: 1.4; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
+.qtext.long { font-family: 'Gowun Dodum', sans-serif; font-weight: 700; font-size: 18px; line-height: 1.65; text-align: left; align-self: stretch; }
+.opts { display: grid; gap: 12px; }
+.opt {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 10px 14px;
+  text-align: left; border-radius: 20px; background: var(--card); border: 2px solid var(--line);
+  box-shadow: 0 5px 0 var(--cardsh); font-size: 18px; font-family: 'Jua', sans-serif;
+  transition: transform .08s, box-shadow .08s, background .15s;
+  word-break: keep-all;
+}
+.opt:not(:disabled):active { transform: translateY(4px); box-shadow: 0 1px 0 var(--cardsh); }
+.opt .k { width: 32px; height: 32px; border-radius: 11px; background: var(--tbg); color: var(--tacc); display: grid; place-items: center; font-size: 16px; flex: none; }
+.opt:disabled { cursor: default; }
+.opt.right { background: var(--okbg); border-color: var(--ok); box-shadow: 0 5px 0 var(--ok); }
+.opt.right .k { background: var(--ok); color: #fff; }
+.opt.wrong { background: var(--nobg); border-color: var(--no); box-shadow: 0 5px 0 var(--no); animation: shake .35s; }
+.opt.wrong .k { background: var(--no); color: #fff; }
+.opt.dim { opacity: .5; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.short { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.short .row { display: flex; gap: 10px; }
+.short input {
+  flex: 1; min-width: 0; width: 100%; height: 58px; padding: 0 18px; border-radius: 20px;
+  border: 2px solid var(--line); background: var(--card); box-shadow: 0 5px 0 var(--cardsh);
+  font-size: 20px; font-family: 'Jua', sans-serif;
+}
+.short input:focus { outline: none; border-color: var(--tst); }
+.short input.right { border-color: var(--ok); background: var(--okbg); }
+.short input.wrong { border-color: var(--no); background: var(--nobg); animation: shake .35s; }
+.short .submit { width: auto; min-width: 92px; }
+.short .aux { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.short .aux .btn { min-height: 48px; font-size: 17px; }
+.hint { min-height: 24px; text-align: center; font-family: 'Jua', sans-serif; font-size: 19px; color: var(--tacc); letter-spacing: 1px; }
+.feedback { margin-top: 18px; display: grid; gap: 16px; }
+.feedback .say { display: flex; align-items: center; gap: 12px; }
+.feedback .mascot { flex: none; }
+.feedback .bubble { flex: 1; }
+.feedback .bubble .big.ok { color: var(--ok); }
+.feedback .bubble .big.no { color: var(--no); }
+.feedback .bubble p { margin: 4px 0 0; font-size: 15px; }
+
+/* ---------- result ---------- */
+.result { text-align: center; }
+.result .mascot { margin: 6px auto 0; display: block; }
+.result h2 { margin: 6px 0 4px; font-size: 30px; }
+.bigstars { display: flex; justify-content: center; gap: 8px; margin: 8px 0 14px; }
+.bigstars svg { width: 52px; height: 52px; }
+.bigstars .star-on { animation: starpop .5s backwards; }
+.bigstars svg:nth-child(2) .star-on { animation-delay: .15s; }
+.bigstars svg:nth-child(3) .star-on { animation-delay: .3s; }
+@keyframes starpop { from { transform: scale(0); } 70% { transform: scale(1.25); } }
+.bigstars svg path { transform-origin: center; transform-box: fill-box; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+.stat { background: var(--card); border: 2px solid var(--line); border-radius: 20px; box-shadow: 0 4px 0 var(--cardsh); padding: 10px 6px; }
+.stat b { display: block; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 24px; color: var(--tacc); }
+.stat span { font-size: 13px; color: var(--muted); }
+.wrong-list { text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); box-shadow: 0 5px 0 var(--cardsh); padding: 14px 16px; margin-bottom: 20px; }
+.wrong-list h3 { margin: 0 0 6px; font-size: 19px; }
+.wrong-list ol { margin: 0; padding-left: 22px; }
+.wrong-list li { padding: 8px 0; border-top: 1px dashed var(--line); word-break: keep-all; font-size: 15px; }
+.wrong-list li:first-child { border-top: 0; }
+.wrong-list .ans { display: block; font-family: 'Jua', sans-serif; color: var(--ok); font-size: 16px; }
+.wrong-list .fl { font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; font-size: 22px; margin-right: 4px; vertical-align: middle; }
+.actions { display: grid; gap: 14px; }
+
+/* ---------- misc ---------- */
+canvas.fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 50; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  background: var(--ink); color: var(--page); padding: 10px 18px; border-radius: 999px;
+  font-family: 'Jua', sans-serif; z-index: 60; animation: pop .25s; max-width: 90vw; text-align: center;
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (max-width: 360px) {
+  .cat { min-height: 140px; padding: 14px 12px 12px; }
+  .cat .name { font-size: 20px; }
+  .qtext { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<noscript><p style="text-align:center;padding:40px">퀴즈몽은 자바스크립트가 켜져 있어야 해요.</p></noscript>
+<script>
+/* ===== data.js ===== */
+/* 퀴즈몽 문제 데이터 — 카테고리마다 초급 20 · 중급 15 · 고급 15 */
+(function () {
+  // 나라 수도 (객관식) — 오답은 같은 나라의 다른 도시
+  const cap = (country, a, w, e) => ({ q: country + '의 수도는 어디일까요?', a, w, e });
+  // 세계 국기 (객관식)
+  const flag = (f, a, w, e) => ({ q: '이 국기는 어느 나라의 국기일까요?', f, a, w, e });
+  // 넌센스 (단답형)
+  const ns = (q, a, alt, e) => ({ type: 'short', q, a, alt: alt || [], e });
+  // 유퀴즈 객관식 / 단답형 (x = { ep, raw })
+  const mc = (q, a, w, e, x) => Object.assign({ q, a, w, e }, x);
+  const sa = (q, a, alt, e, x) => Object.assign({ type: 'short', q, a, alt: alt || [], e }, x);
+
+  const capital = {
+    easy: [
+      cap('프랑스', '파리', ['리옹', '마르세유', '니스'], '에펠탑이 있는 도시가 바로 파리야!'),
+      cap('일본', '도쿄', ['오사카', '교토', '삿포로'], '교토는 옛날 수도였고, 지금 수도는 도쿄야.'),
+      cap('중국', '베이징', ['상하이', '홍콩', '광저우'], '자금성과 천안문이 있는 베이징이 수도야.'),
+      cap('영국', '런던', ['맨체스터', '리버풀', '에든버러'], '빅벤과 런던아이가 있는 도시야.'),
+      cap('미국', '워싱턴 D.C.', ['뉴욕', '로스앤젤레스', '시카고'], '가장 큰 도시는 뉴욕이지만, 수도는 백악관이 있는 워싱턴 D.C.야.'),
+      cap('이탈리아', '로마', ['밀라노', '베네치아', '피렌체'], '콜로세움이 있는 로마! “모든 길은 로마로 통한다”는 말도 있지.'),
+      cap('독일', '베를린', ['뮌헨', '함부르크', '프랑크푸르트'], '브란덴부르크 문이 있는 베를린이 수도야.'),
+      cap('스페인', '마드리드', ['바르셀로나', '세비야', '발렌시아'], '바르셀로나도 유명하지만 수도는 나라 한가운데 있는 마드리드야.'),
+      cap('러시아', '모스크바', ['상트페테르부르크', '블라디보스토크', '노보시비르스크'], '붉은 광장과 크렘린궁이 있는 모스크바가 수도야.'),
+      cap('캐나다', '오타와', ['토론토', '밴쿠버', '몬트리올'], '토론토가 가장 크지만 수도는 오타와야. 헷갈리기 쉬워!'),
+      cap('호주', '캔버라', ['시드니', '멜버른', '브리즈번'], '시드니와 멜버른이 서로 수도가 되겠다고 다퉈서, 그 사이에 새로 만든 도시가 캔버라야.'),
+      cap('이집트', '카이로', ['알렉산드리아', '룩소르', '기자'], '피라미드는 기자에 있고, 수도는 바로 옆 카이로야.'),
+      cap('태국', '방콕', ['치앙마이', '푸껫', '파타야'], '태국 사람들은 방콕을 ‘끄룽텝’이라고 불러.'),
+      cap('베트남', '하노이', ['호찌민', '다낭', '하이퐁'], '가장 큰 도시는 남쪽의 호찌민, 수도는 북쪽의 하노이야.'),
+      cap('인도', '뉴델리', ['뭄바이', '콜카타', '벵갈루루'], '뭄바이는 경제 중심지, 수도는 뉴델리야.'),
+      cap('브라질', '브라질리아', ['리우데자네이루', '상파울루', '살바도르'], '예전 수도는 리우데자네이루였어. 1960년에 새로 만든 도시 브라질리아로 옮겼지.'),
+      cap('그리스', '아테네', ['테살로니키', '파트라스', '이라클리오'], '파르테논 신전이 있는 아테네! 올림픽이 처음 시작된 나라야.'),
+      cap('멕시코', '멕시코시티', ['칸쿤', '과달라하라', '몬테레이'], '나라 이름과 수도 이름이 거의 같아.'),
+      cap('필리핀', '마닐라', ['세부', '다바오', '바기오'], '세부는 여행지로 유명하고, 수도는 마닐라야.'),
+      cap('대한민국', '서울', ['부산', '인천', '대구'], '우리나라 수도는 서울! 600년 넘게 수도였어.')
+    ],
+    medium: [
+      cap('튀르키예', '앙카라', ['이스탄불', '이즈미르', '안탈리아'], '가장 큰 도시는 이스탄불이지만 수도는 앙카라야.'),
+      cap('스위스', '베른', ['취리히', '제네바', '바젤'], '취리히·제네바보다 작은 베른이 연방 정부가 있는 도시야.'),
+      cap('뉴질랜드', '웰링턴', ['오클랜드', '크라이스트처치', '퀸스타운'], '가장 큰 도시는 오클랜드, 수도는 북섬 남쪽 끝의 웰링턴이야.'),
+      cap('네덜란드', '암스테르담', ['로테르담', '헤이그', '위트레흐트'], '수도는 암스테르담! 그런데 정부와 국회는 헤이그에 있어.'),
+      cap('아르헨티나', '부에노스아이레스', ['코르도바', '로사리오', '멘도사'], '‘좋은 공기’라는 뜻의 이름이야.'),
+      cap('인도네시아', '자카르타', ['덴파사르', '수라바야', '반둥'], '지금은 자카르타! 보르네오섬의 새 수도 ‘누산타라’로 옮기는 중이야.'),
+      cap('포르투갈', '리스본', ['포르투', '코임브라', '파루'], '바다로 탐험을 떠나던 배들이 출발한 항구 도시야.'),
+      cap('케냐', '나이로비', ['몸바사', '키수무', '나쿠루'], '도시 안에 국립공원이 있어서 기린을 볼 수 있는 수도야.'),
+      cap('사우디아라비아', '리야드', ['메카', '메디나', '제다'], '메카와 메디나는 이슬람의 성지이고, 수도는 리야드야.'),
+      cap('스웨덴', '스톡홀름', ['예테보리', '말뫼', '웁살라'], '노벨상 시상식이 열리는 도시야.'),
+      cap('오스트리아', '빈', ['잘츠부르크', '인스브루크', '그라츠'], '영어로는 ‘비엔나’! 모차르트가 활동한 음악의 도시야.'),
+      cap('몽골', '울란바토르', ['에르데네트', '다르한', '초이발산'], '‘붉은 영웅’이라는 뜻이야. 세계에서 가장 추운 수도 중 하나지.'),
+      cap('페루', '리마', ['쿠스코', '아레키파', '트루히요'], '쿠스코는 잉카 제국의 옛 수도, 지금 수도는 리마야.'),
+      cap('노르웨이', '오슬로', ['베르겐', '트론헤임', '스타방에르'], '노벨 평화상은 오슬로에서 줘.'),
+      cap('덴마크', '코펜하겐', ['오르후스', '오덴세', '올보르'], '인어공주 동상이 있는 도시야. 안데르센은 오덴세에서 태어났어.')
+    ],
+    hard: [
+      cap('파키스탄', '이슬라마바드', ['카라치', '라호르', '페샤와르'], '카라치에서 1960년대에 새로 계획해 만든 이슬라마바드로 수도를 옮겼어.'),
+      cap('나이지리아', '아부자', ['라고스', '이바단', '카노'], '아프리카에서 가장 큰 도시 라고스 대신, 나라 가운데의 아부자가 1991년부터 수도야.'),
+      cap('탄자니아', '도도마', ['다르에스살람', '잔지바르', '아루샤'], '가장 큰 도시는 다르에스살람이지만 수도는 도도마야.'),
+      cap('카자흐스탄', '아스타나', ['알마티', '심켄트', '카라간다'], '1997년에 알마티에서 아스타나로 수도를 옮겼어.'),
+      cap('미얀마', '네피도', ['양곤', '만달레이', '바고'], '2005년에 양곤에서 새로 만든 도시 네피도로 옮겼어.'),
+      cap('모로코', '라바트', ['카사블랑카', '마라케시', '페스'], '카사블랑카가 더 유명하지만 수도는 라바트야.'),
+      cap('코트디부아르', '야무수크로', ['아비장', '부아케', '산페드로'], '정부 기관이 많이 있는 큰 도시는 아비장이고, 공식 수도는 야무수크로야.'),
+      cap('스리랑카', '스리자야와르데네푸라코테', ['콜롬보', '캔디', '골'], '이름이 아주 긴 이 도시가 공식 수도! 가장 큰 도시는 콜롬보야.'),
+      cap('에콰도르', '키토', ['과야킬', '쿠엥카', '만타'], '해발 약 2,850m! 세계에서 높은 곳에 있는 수도 중 하나야.'),
+      cap('콜롬비아', '보고타', ['메데인', '칼리', '카르타헤나'], '안데스산맥 높은 곳에 있는 도시야.'),
+      cap('아랍에미리트', '아부다비', ['두바이', '샤르자', '아지만'], '부르즈 할리파가 있는 두바이가 더 유명하지만 수도는 아부다비야.'),
+      cap('칠레', '산티아고', ['발파라이소', '콘셉시온', '안토파가스타'], '남북으로 아주 긴 나라 칠레의 가운데쯤에 있어.'),
+      cap('우즈베키스탄', '타슈켄트', ['사마르칸트', '부하라', '히바'], '사마르칸트는 실크로드의 옛 도시, 수도는 타슈켄트야.'),
+      cap('아이슬란드', '레이캬비크', ['아퀴레이리', '코파보귀르', '하프나르피외르뒤르'], '세계에서 가장 북쪽에 있는 나라 수도야.'),
+      cap('라오스', '비엔티안', ['루앙프라방', '팍세', '사완나켓'], '루앙프라방은 옛 왕국의 수도였어. 지금은 메콩강 옆 비엔티안이 수도야.')
+    ]
+  };
+
+  const flags = {
+    easy: [
+      flag('KR', '대한민국', ['일본', '중국', '대만'], '가운데 태극 문양과 네 귀퉁이의 건곤감리! 우리나라 태극기야.'),
+      flag('JP', '일본', ['대한민국', '방글라데시', '팔라우'], '흰 바탕에 빨간 해가 그려져 있어.'),
+      flag('US', '미국', ['영국', '라이베리아', '호주'], '별 50개는 50개 주, 줄 13개는 처음 독립한 13개 주를 뜻해.'),
+      flag('CN', '중국', ['베트남', '대한민국', '튀르키예'], '빨간 바탕에 노란 별 다섯 개가 있어.'),
+      flag('GB', '영국', ['미국', '호주', '뉴질랜드'], '‘유니언 잭’이라고 불러. 십자가 세 개를 겹쳐 만들었어.'),
+      flag('FR', '프랑스', ['이탈리아', '네덜란드', '러시아'], '파랑·하양·빨강 세로 줄! 자유·평등·박애를 뜻해.'),
+      flag('DE', '독일', ['벨기에', '스페인', '프랑스'], '검정·빨강·노랑 가로 줄이야. 벨기에는 같은 색을 세로로 써.'),
+      flag('IT', '이탈리아', ['멕시코', '아일랜드', '프랑스'], '초록·하양·빨강 세로 줄. 멕시코 국기는 가운데에 독수리 그림이 있어.'),
+      flag('CA', '캐나다', ['미국', '스위스', '덴마크'], '가운데 빨간 단풍잎이 있어.'),
+      flag('BR', '브라질', ['포르투갈', '아르헨티나', '자메이카'], '초록 바탕에 노란 마름모, 그 안에 별이 가득한 파란 하늘이 있어.'),
+      flag('AU', '호주', ['뉴질랜드', '영국', '피지'], '남십자성 별이 하얀색이면 호주, 빨간색이면 뉴질랜드야.'),
+      flag('IN', '인도', ['아일랜드', '니제르', '이탈리아'], '주황·하양·초록 가로 줄 가운데에 파란 바퀴(차크라)가 있어.'),
+      flag('RU', '러시아', ['프랑스', '네덜란드', '세르비아'], '위에서부터 하양·파랑·빨강 가로 줄이야.'),
+      flag('ES', '스페인', ['포르투갈', '독일', '멕시코'], '빨강·노랑·빨강 가로 줄에 왼쪽에 문장이 있어.'),
+      flag('MX', '멕시코', ['이탈리아', '스페인', '브라질'], '가운데에 뱀을 문 독수리가 선인장 위에 앉아 있어.'),
+      flag('VN', '베트남', ['중국', '튀르키예', '모로코'], '빨간 바탕 한가운데에 큰 노란 별 하나!'),
+      flag('TR', '튀르키예', ['튀니지', '중국', '베트남'], '빨간 바탕에 하얀 초승달과 별이 있어.'),
+      flag('CH', '스위스', ['덴마크', '캐나다', '영국'], '빨간 정사각형 국기에 하얀 십자가! 국기가 정사각형인 나라는 아주 드물어.'),
+      flag('GR', '그리스', ['우루과이', '핀란드', '아르헨티나'], '파랑·하양 줄 9개와 왼쪽 위 십자가가 있어.'),
+      flag('SE', '스웨덴', ['핀란드', '노르웨이', '덴마크'], '파란 바탕에 노란 십자가야.')
+    ],
+    medium: [
+      flag('NL', '네덜란드', ['룩셈부르크', '러시아', '프랑스'], '빨강·하양·파랑 가로 줄. 룩셈부르크는 파랑이 더 하늘색이야.'),
+      flag('BE', '벨기에', ['독일', '프랑스', '이탈리아'], '검정·노랑·빨강 세로 줄이야.'),
+      flag('AR', '아르헨티나', ['우루과이', '엘살바도르', '그리스'], '하늘색·하양 가로 줄 가운데 ‘5월의 태양’이 있어.'),
+      flag('NZ', '뉴질랜드', ['호주', '영국', '피지'], '빨간 별 4개가 있으면 뉴질랜드야.'),
+      flag('PT', '포르투갈', ['스페인', '이탈리아', '브라질'], '초록과 빨강 사이에 노란 혼천의(옛날 천문 도구)가 있어.'),
+      flag('EG', '이집트', ['시리아', '이라크', '예멘'], '빨강·하양·검정 가로 줄 가운데 금빛 독수리가 있어.'),
+      flag('TH', '태국', ['코스타리카', '프랑스', '네덜란드'], '빨강·하양·파랑·하양·빨강, 가운데 파란 줄이 두꺼워.'),
+      flag('PH', '필리핀', ['체코', '쿠바', '태국'], '왼쪽 하얀 삼각형 안에 태양과 별 세 개가 있어.'),
+      flag('NO', '노르웨이', ['아이슬란드', '덴마크', '핀란드'], '빨간 바탕에 파란 십자가, 그 둘레가 하얀색이야.'),
+      flag('DK', '덴마크', ['스위스', '노르웨이', '스웨덴'], '세계에서 가장 오래된 국기 중 하나! 빨간 바탕에 하얀 십자가야.'),
+      flag('FI', '핀란드', ['스웨덴', '그리스', '아이슬란드'], '하얀 바탕에 파란 십자가, 눈과 호수를 뜻해.'),
+      flag('IE', '아일랜드', ['이탈리아', '코트디부아르', '인도'], '초록·하양·주황 세로 줄. 코트디부아르는 순서가 반대야.'),
+      flag('SA', '사우디아라비아', ['파키스탄', '알제리', '리비아'], '초록 바탕에 하얀 아랍 글자와 칼이 그려져 있어.'),
+      flag('KE', '케냐', ['남수단', '말라위', '탄자니아'], '가운데에 마사이족의 방패와 창 두 개가 있어.'),
+      flag('JM', '자메이카', ['브라질', '남아프리카공화국', '탄자니아'], '노란 X자 줄에 초록과 검정 삼각형이 있어.')
+    ],
+    hard: [
+      flag('ID', '인도네시아', ['모나코', '폴란드', '싱가포르'], '빨강·하양 가로 줄. 모나코와 거의 같은데 가로세로 비율만 달라!'),
+      flag('MC', '모나코', ['인도네시아', '폴란드', '오스트리아'], '모나코 국기는 인도네시아보다 조금 더 네모에 가까워(4:5).'),
+      flag('RO', '루마니아', ['차드', '안도라', '몰도바'], '파랑·노랑·빨강 세로 줄. 차드와 거의 똑같은데 파랑이 조금 더 밝아.'),
+      flag('TD', '차드', ['루마니아', '안도라', '몰도바'], '차드의 파랑은 루마니아보다 조금 더 진한 남색이야.'),
+      flag('PL', '폴란드', ['인도네시아', '모나코', '오스트리아'], '폴란드는 하양이 위, 빨강이 아래야. 인도네시아·모나코와 반대!'),
+      flag('CI', '코트디부아르', ['아일랜드', '이탈리아', '인도'], '주황·하양·초록 세로 줄. 아일랜드와 색 순서가 반대야.'),
+      flag('LU', '룩셈부르크', ['네덜란드', '파라과이', '크로아티아'], '네덜란드와 비슷하지만 아래 파랑이 하늘색에 가까워.'),
+      flag('SN', '세네갈', ['말리', '기니', '카메룬'], '초록·노랑·빨강 세로 줄 가운데에 초록 별이 있어.'),
+      flag('ML', '말리', ['세네갈', '기니', '카메룬'], '초록·노랑·빨강 세로 줄만 있고 별이 없어.'),
+      flag('NP', '네팔', ['부탄', '스리랑카', '키르기스스탄'], '세계에서 유일하게 네모가 아닌 국기! 삼각형 두 개를 겹친 모양이야.'),
+      flag('BT', '부탄', ['네팔', '스리랑카', '키르기스스탄'], '‘천둥 용의 나라’ 부탄! 하얀 용이 그려져 있어.'),
+      flag('KZ', '카자흐스탄', ['우크라이나', '팔라우', '키르기스스탄'], '하늘색 바탕에 금빛 태양과 독수리가 있어.'),
+      flag('SK', '슬로바키아', ['슬로베니아', '러시아', '세르비아'], '하양·파랑·빨강에 산 세 개와 십자가가 그려진 방패가 있어.'),
+      flag('SI', '슬로베니아', ['슬로바키아', '러시아', '세르비아'], '방패 안에 트리글라우산과 별 세 개가 있어.'),
+      flag('CL', '칠레', ['쿠바', '체코', '파나마'], '왼쪽 위 파란 네모 안에 하얀 별 하나, 아래는 빨간색이야.')
+    ]
+  };
+
+  const nonsense = {
+    easy: [
+      ns('아몬드가 죽으면?', '다이아몬드', ['다이 아몬드'], '죽다(die)+아몬드 = 다이아몬드!'),
+      ns('세상에서 가장 뜨거운 과일은?', '천도복숭아', ['천도'], '천 도(1000℃)나 되는 복숭아니까!'),
+      ns('왕이 넘어지면?', '킹콩', [], '킹(왕)이 콩! 하고 넘어졌어.'),
+      ns('소가 웃으면?', '우하하', [], '소는 한자로 우(牛)! 우+하하 = 우하하.'),
+      ns('바나나가 웃으면?', '바나나킥', [], '바나나가 킥킥 웃으니까 바나나킥!'),
+      ns('세상에서 가장 가난한 왕은?', '최저임금', [], '임금은 ‘왕’이라는 뜻도 있지. 가장 적은 임금이니까 최저임금!'),
+      ns('오리가 얼면?', '언덕', [], '언(얼어 버린)+덕(duck, 오리) = 언덕!'),
+      ns('자동차를 톡 치면?', '카톡', [], '카(car)를 톡 치니까 카톡!'),
+      ns('세상에서 가장 큰 코는?', '멕시코', [], '멕시코처럼 나라만큼 큰 코는 없지!'),
+      ns('물고기 중에서 학교를 가장 오래 다닌 물고기는?', '고등어', [], '고등학교까지 다닌 물고기, 고등어!'),
+      ns('세상에서 가장 쉬운 숫자는?', '190000', ['19만', '십구만', '190,000'], '십구만 → “쉽구만!”'),
+      ns('깨뜨리면 오히려 칭찬받는 것은?', '신기록', ['기록', '세계기록'], '기록은 깰수록 박수를 받아!'),
+      ns('아무리 먹어도 배부르지 않은 것은?', '나이', [], '나이는 해마다 한 살씩 먹지만 배가 부르진 않아.'),
+      ns('개 중에서 가장 아름다운 개는?', '무지개', [], '일곱 빛깔 무지개!'),
+      ns('날마다 가슴에 검은 마음(흑심)을 품고 있는 것은?', '연필', [], '연필 속 까만 심을 ‘흑심’이라고 해.'),
+      ns('말은 말인데 타지 못하는 말은?', '거짓말', ['양말', '혼잣말', '존댓말', '반말', '머리말', '끝말', '잠꼬대말', '귓속말', '노랫말'], '거짓말, 양말, 혼잣말… 모두 탈 수 없는 말이야!'),
+      ns('문은 문인데 닫을 수 없는 문은?', '소문', ['질문', '신문', '주문', '방문', '한문', '논문'], '소문은 한번 나면 닫을 수가 없지!'),
+      ns('세상에서 가장 빠른 닭은?', '후다닥', [], '후다닥 도망가는 닭!'),
+      ns('사과가 웃으면?', '풋사과', [], '‘풋!’ 하고 웃는 사과.'),
+      ns('딸기가 회사에서 잘리면?', '딸기시럽', ['딸기 시럽'], '직장을 잃는 걸 ‘실업’이라고 해. 딸기 실업 → 딸기시럽!')
+    ],
+    medium: [
+      ns('세상에서 가장 지루한 중학교는?', '로딩중', ['로딩 중'], '하염없이 기다려야 하는 로딩 중!'),
+      ns('개가 사람을 가르치면?', '개인지도', ['개인 지도'], '개가 하는 지도, 개인지도!'),
+      ns('왕이 궁에 들어가기 싫을 때 내는 소리는?', '궁시렁궁시렁', ['궁시렁'], '궁(宮)에 가기 싫어서 궁시렁궁시렁.'),
+      ns('다리미가 가장 좋아하는 음식은?', '피자', [], '구겨진 옷을 “피자!(펴자)”'),
+      ns('미소의 반대말은?', '당기소', [], '미소 → 미(밀)소 → 반대는 당기소!'),
+      ns('진짜 문제가 많은 종이는?', '시험지', ['문제지'], '문제투성이인 종이, 바로 시험지!'),
+      ns('자가용의 반대말은?', '커용', [], '작아용(자가용)의 반대는 커용!'),
+      ns('경찰서의 반대말은?', '경찰앉아', ['경찰 앉아'], '서 있는 경찰(경찰서)의 반대는 앉아 있는 경찰!'),
+      ns('신사가 자기소개를 할 때 하는 말은?', '신사임당', [], '“신사입니다” → 신사임당!'),
+      ns('학생들이 가장 싫어하는 피자는?', '공부하자', [], '“공부하자~” 피자는 아무도 안 좋아해.'),
+      ns('엄마가 길을 잃으면?', '맘마미아', ['맘미아'], '맘(엄마)이 미아가 됐어! 맘마미아.'),
+      ns('비가 한 시간 동안 내리면?', '추적60분', ['추적육십분', '추적 60분'], '비가 추적추적 60분 동안 내리니까!'),
+      ns('차도가 없는 나라는?', '인도', [], '차도는 없고 인도만 있는 나라!'),
+      ns('반성문을 영어로 하면?', '글로벌', [], '반성문은 글로 받는 벌, 글로벌!'),
+      ns('세상에서 가장 억울한 도형은?', '원통', [], '“아이고 원통해라!”')
+    ],
+    hard: [
+      ns('세상에서 가장 무서운 바다는?', '열바다', ['열 바다', '열받아'], '“열받아!” 화난 바다가 제일 무서워.'),
+      ns('세상에서 가장 착한 사자는?', '자원봉사자', ['봉사자'], '남을 돕는 자원봉사자!'),
+      ns('세상에서 가장 추운 바다는?', '썰렁해', [], '동해, 서해, 남해… 그리고 썰렁해!'),
+      ns('도둑이 가장 싫어하는 아이스크림은?', '누가바', [], '“누가 봐!” 도둑은 누가 보는 게 제일 싫어.'),
+      ns('세상에서 가장 빠른 새는?', '눈깜짝할새', ['눈 깜짝할 새'], '눈 깜짝할 새에 지나가 버리니까!'),
+      ns('세 사람만 탈 수 있는 차는?', '인삼차', [], '인(사람) 삼(3), 세 사람이 타는 차!'),
+      ns('칼이 정색하면?', '검정색', ['검정'], '칼은 한자로 검(劍)! 검이 정색하니까 검정색.'),
+      ns('사람이 가장 무거워지는 때는?', '철들때', ['철들 때', '철이들때'], '철이 들면 무거워지겠지?'),
+      ns('쥐가 네 마리 모이면?', '쥐포', [], '쥐가 포(four, 넷)!'),
+      ns('다리 중에 아무도 건널 수 없는 다리는?', '헛다리', [], '헛다리는 짚기만 할 뿐 건널 수 없어!'),
+      ns('소금의 유통기한은?', '천일', ['1000일', '천일염'], '천일염이니까 천 일!'),
+      ns('하늘에 별이 하나도 없으면?', '별볼일없다', ['별 볼 일 없다', '별볼일없어'], '볼 별이 없으니 별 볼 일 없다!'),
+      ns('왕이 헤어질 때 하는 인사는?', '바이킹', [], '바이(bye)+킹(king) = 바이킹!'),
+      ns('깨가 죽으면?', '주근깨', [], '죽은 깨 → 주근깨!'),
+      ns('아이가 아홉 명이면?', '아이구', ['아이9'], '아이가 구(9) 명, 아이구!')
+    ]
+  };
+
+  // 유퀴즈 — ep가 있는 문제는 인수인계 문서(AGENTS.md)에 기록된 방송 기출 주제.
+  // 원문 발문을 확인하지 못해 raw 표시는 하지 않음. 나머지는 방송 스타일로 새로 만든 문제.
+  const uquiz = {
+    easy: [
+      sa('우리나라의 국보는 오랫동안 번호를 붙여 불렀어요. 조선 시대 한양 도성의 남쪽 정문으로, 2008년 화재로 무너졌다가 다시 지어진 국보 1호! 이 문의 이름은 무엇일까요?', '숭례문', ['남대문'], '숭례문은 ‘남대문’이라고도 불러. 지금은 국보에 번호를 붙이지 않지만, 오랫동안 국보 1호로 불렸어.', { ep: '2화 (2018)' }),
+      sa('우리 몸에는 피를 걸러서 노폐물을 오줌으로 내보내는 강낭콩 모양의 장기가 허리 양쪽에 하나씩 있어요. 순우리말로는 ‘콩팥’이라고 부르는 이 장기의 이름은 무엇일까요?', '신장', ['콩팥'], '신장은 하루에 피를 약 180L나 걸러 내!', { ep: '2화 (2018)' }),
+      sa('손오공, 저팔계, 사오정이 삼장법사를 모시고 불경을 구하러 서쪽 천축국까지 여행하는 이야기예요. 명나라 때 쓰인 이 중국 소설의 제목은 무엇일까요?', '서유기', [], '서쪽(西)으로 여행(遊)한 기록(記)이라는 뜻이야.', { ep: '2019' }),
+      sa('‘출세의 관문’을 뜻하는 말 ‘등용문’은, 중국 황허강의 거센 급류 ‘용문’을 거슬러 오른 물고기는 용이 된다는 이야기에서 나왔어요. 용문을 오르면 용이 된다는 이 물고기는 무엇일까요?', '잉어', [], '등용문은 ‘용문에 오른다’는 뜻이야. 어려운 관문을 통과해 크게 성공하는 걸 말해.', { ep: '2019년 5월' }),
+      sa('드라마 ‘오징어 게임’에 나와 다시 유명해진 말이에요. 어릴 적 구슬치기나 딱지치기를 할 때 같은 편이 되어 물건을 함께 쓰는 아주 친한 친구를 이렇게 불렀죠. 두 글자로 무엇일까요?', '깐부', ['깐보'], '‘우리는 깐부잖아~’ 하면 아주 친한 단짝이라는 뜻이야.', { ep: '젠슨 황 편 (2026년 6월)' }),
+      sa('꿀벌은 꽃에서 모은 꿀과 꽃가루를 밀랍으로 만든 육각형 방에 차곡차곡 저장해요. 이 육각형 방들이 빽빽하게 모인 꿀벌의 집을 뭐라고 할까요?', '벌집', ['벌통'], '육각형은 틈 없이 붙일 수 있고 튼튼해서 벌집 모양으로 딱이야.'),
+      sa('1443년, ‘백성을 가르치는 바른 소리’라는 뜻의 훈민정음이 만들어졌어요. 백성이 글을 몰라 억울한 일을 당하지 않도록 한글을 만든 조선의 네 번째 임금은 누구일까요?', '세종대왕', ['세종', '세종 대왕'], '한글날(10월 9일)은 훈민정음을 세상에 알린 날을 기념해.'),
+      sa('태양계에는 행성이 여덟 개 있어요. 그중 가장 크고, 몸에 커다란 붉은 점이 있으며 지구가 1,300개 넘게 들어갈 수 있는 이 행성의 이름은 무엇일까요?', '목성', [], '목성의 붉은 점(대적점)은 지구보다 큰 거대한 폭풍이야.'),
+      sa('‘어처구니가 없다’에서 어처구니는 이 도구를 돌리는 나무 손잡이라는 이야기가 있어요. 위아래 둥근 돌 두 개를 겹쳐 콩이나 곡식을 가는 이 옛날 도구는 무엇일까요?', '맷돌', [], '손잡이가 없으면 맷돌을 돌릴 수 없으니 “어처구니가 없다”는 말이 생겼다고 해.'),
+      sa('남극에 사는 이 동물은 날지는 못하지만 깃털과 부리가 있고 알을 낳아요. 펭귄은 어류, 조류, 포유류 중 어느 무리에 속할까요?', '조류', ['새'], '펭귄은 날개가 지느러미처럼 바뀐 새야. 물속에서는 날듯이 헤엄쳐!'),
+      sa('우리나라 지폐 가운데 가장 큰 돈인 5만 원권에 그려진 인물은 누구일까요? 조선 시대의 화가이자 율곡 이이의 어머니예요.', '신사임당', [], '5만 원권은 2009년에 처음 나왔어.'),
+      sa('개구리는 어릴 때 꼬리가 있고 아가미로 숨을 쉬며 물속에서만 살아요. 뒷다리와 앞다리가 나오기 전, 동그란 머리에 꼬리가 달린 아기 개구리를 뭐라고 부를까요?', '올챙이', [], '“개구리 올챙이 적 생각 못 한다”는 속담도 있지!'),
+      sa('물은 온도가 내려가면 딱딱한 얼음이 돼요. 물이 얼기 시작하는 온도는 섭씨 몇 도일까요? 숫자로 답해 보세요.', '0', ['0도', '영', '영도', '0℃'], '물은 0℃에서 얼고 100℃에서 끓어.'),
+      sa('우리 가슴 왼쪽에서는 주먹만 한 이 기관이 하루에 10만 번쯤 쿵쾅쿵쾅 뛰면서 온몸으로 피를 보내요. 우리 몸의 펌프라고 불리는 이 기관은 무엇일까요?', '심장', ['염통'], '심장은 쉬지 않고 평생 뛰어. 손을 가슴에 대 보면 느낄 수 있어!'),
+      mc('하늘을 나는 새 가운데 가장 빠르다고 알려진 새가 있어요. 먹이를 발견하면 하늘 높은 곳에서 시속 300km가 넘는 속도로 내리꽂힌다는데요. 이 새는 무엇일까요?', '매', ['독수리', '참새', '제비'], '매(송골매)는 내리꽂을 때 시속 300km가 넘어. KTX만큼 빨라!'),
+      mc('우리나라 태극기에는 가운데 태극 문양이 있고, 네 귀퉁이에 검은 막대 무늬가 있어요. 하늘·땅·물·불을 뜻하는 이 네 무늬를 합쳐서 뭐라고 부를까요?', '건곤감리', ['동서남북', '춘하추동', '희로애락'], '건(하늘), 곤(땅), 감(물), 리(불)를 뜻해.'),
+      mc('독도는 경상북도 울릉군에 속한 우리 땅이에요. 동도와 서도 두 섬과 작은 바위섬들로 이루어진 독도는 어느 바다에 있을까요?', '동해', ['서해', '남해', '제주 앞바다'], '독도는 울릉도에서 동남쪽으로 약 87km 떨어져 있어.'),
+      mc('“십 년이면 강산도 변한다”는 속담이 있어요. 오랜 시간이 지나면 모든 것이 변한다는 뜻인데요. 여기서 ‘강산’은 무엇을 뜻할까요?', '강과 산', ['강한 산', '강아지와 산토끼', '강물과 바다'], '강산(江山)은 강과 산, 곧 자연을 말해.'),
+      mc('고래는 바다에서 헤엄치지만 물고기가 아니에요. 허파로 숨을 쉬고, 새끼를 낳아 젖을 먹여 키우거든요. 고래는 어떤 동물 무리에 속할까요?', '포유류', ['어류', '파충류', '양서류'], '고래는 숨을 쉬러 물 위로 올라와야 해. 그때 내뿜는 물줄기가 바로 ‘고래 분수’야.'),
+      mc('거미와 곤충은 다리 개수로 구별할 수 있어요. 곤충은 다리가 6개인데요, 그렇다면 거미의 다리는 모두 몇 개일까요?', '8개', ['6개', '10개', '12개'], '거미는 다리가 8개! 그래서 곤충이 아니야.')
+    ],
+    medium: [
+      sa('우리가 낮에 먹는 밥을 이르는 이 말은 원래 ‘마음에 점을 찍듯 조금 먹는 음식’이라는 뜻으로, 중국에서 스님들이 배고플 때 간단히 먹던 음식을 가리켰어요. 이 말은 무엇일까요?', '점심', [], '점심(點心)은 점 점(點), 마음 심(心)을 써.', { ep: true }),
+      sa('몸이 근질근질해서 가만히 있지 못할 때 ‘좀이 쑤시다’라고 해요. 여기서 ‘좀’은 옷이나 책을 갉아 먹는 아주 작은 벌레를 말하는데요. 이 벌레의 이름은 무엇일까요?', '좀벌레', ['좀'], '좀벌레가 몸을 쑤시는 것처럼 근질근질하다는 뜻이야.', { ep: '2019년 6월' }),
+      sa('달리기에서 아주 조금 앞서 이겼을 때 ‘간발의 차이’라고 해요. ‘간발’은 한자로 사이 간(間)에 터럭 발(髮)을 써서 이것 한 올 차이라는 뜻인데요. 이것은 무엇일까요?', '머리카락', ['머리털', '털', '머리카락한올'], '머리카락 한 올 들어갈 만큼 아주 작은 차이라는 뜻이야.', { ep: true }),
+      sa('2020년 그래미 어워드에서 ‘Bad Guy’로 올해의 레코드·앨범·노래·신인상, 이른바 주요 4개 부문을 모두 휩쓴 미국 가수예요. 당시 18살이었던 이 가수는 누구일까요?', '빌리 아일리시', ['빌리아일리시', '빌리 아이리시', 'billie eilish'], '그래미 역사상 최연소로 주요 4개 부문을 휩쓸었어.', { ep: '250회' }),
+      sa('조선 연산군은 전국에서 뽑아 온 기생들을 ‘흥청’이라 부르며 놀기만 하다가 결국 왕위에서 쫓겨났어요. 그래서 돈이나 물건을 마구 쓰는 모양을 ‘흥청○○’이라고 해요. 빈칸 두 글자는?', '망청', ['흥청망청'], '흥청 때문에 망했다는 이야기에서 ‘흥청망청’이 나왔다고 전해져.'),
+      sa('바닷물이 하루에 두 번씩 들어왔다 나갔다 하면서, 물이 빠지면 드러나는 넓고 질척한 땅이 있어요. 조개와 게가 많이 살고, 우리나라 서해안에 특히 넓게 펼쳐진 이곳은?', '갯벌', ['개펄', '갯펄', '개벌'], '우리나라 갯벌은 유네스코 세계자연유산이야!'),
+      sa('‘결초보은’은 풀을 묶어 은혜를 갚는다는 뜻이에요. 반대로 남에게 입은 은혜를 잊고 오히려 배신한다는 뜻의 네 글자 말은 무엇일까요?', '배은망덕', [], '배은망덕(背恩忘德): 은혜를 등지고 덕을 잊는다는 뜻이야.'),
+      sa('식물의 잎은 햇빛을 받아 뿌리에서 올라온 물과 공기 중의 이산화탄소로 양분을 만들고 산소를 내보내요. 이 과정을 뭐라고 할까요?', '광합성', [], '빛(光)으로 합쳐서(合) 만든다(成)는 뜻이야.'),
+      sa('갓 태어난 아기의 뼈는 300개가 넘지만, 자라면서 여러 뼈가 붙어 그 수가 줄어들어요. 그렇다면 어른의 몸에는 뼈가 모두 몇 개 있을까요? 숫자로 답해 보세요.', '206', ['206개', '이백육', '이백육개'], '그중 절반 넘게가 손과 발에 있어!'),
+      sa('세종대왕 때 만든 ‘앙부일구’는 솥을 하늘로 향해 놓은 모양이에요. 안쪽에 비친 바늘 그림자의 위치로 시간을 알려 주는 이 시계는 어떤 시계일까요?', '해시계', [], '그림자로 시간을 재니까 해가 있어야만 볼 수 있어.'),
+      mc('다음 중 ‘토지’를 쓴 작가로, 나머지 세 작가와 성별이 다른 사람은 누구일까요?', '박경리', ['황순원', '김유정', '이효석'], '박경리 작가는 25년 동안 대하소설 ‘토지’를 썼어. 황순원·김유정·이효석은 남성 작가야.', { ep: '2화 (2018)' }),
+      mc('가수 김연자의 노래 제목으로도 유명한 ‘아모르 파티(Amor fati)’는 철학자 니체가 한 말이에요. 라틴어로 무슨 뜻일까요?', '운명을 사랑하라', ['사랑의 파티를 열자', '오늘을 즐겨라', '인생은 짧다'], '‘오늘을 즐겨라’는 ‘카르페 디엠’이야.', { ep: '2화 (2018)' }),
+      mc('중국집에서 짜장면과 함께 ‘간짜장’도 팔아요. 간짜장은 물과 녹말 없이 춘장과 채소를 바로 볶아 만드는데요. 간짜장의 ‘간’은 무슨 뜻일까요?', '마르다', ['간을 맞추다', '간단하다', '간장을 넣다'], '간짜장의 ‘간’은 마를 건(乾)에서 왔어. 물기 없이 볶았다는 뜻이야.', { ep: true }),
+      mc('다음 중 우리말처럼 들리지만 사실은 한자에서 온 말은 무엇일까요?', '사과', ['하늘', '바다', '구름'], '사과는 한자 ‘沙果’에서 온 말이야. 하늘·바다·구름은 순우리말!'),
+      mc('아프리카 강가에 사는 ‘하마’의 이름은 한자에서 왔어요. ‘하마(河馬)’는 무슨 뜻일까요?', '강에 사는 말', ['입이 큰 짐승', '물에 사는 소', '하품하는 말'], '물 하(河), 말 마(馬)! 영어 이름 hippopotamus도 ‘강의 말’이라는 뜻이야.')
+    ],
+    hard: [
+      sa('미국의 그래미 어워드 트로피는 나팔 모양 확성기가 달린 옛날 소리 재생 기계 모양이에요. 상 이름 ‘그래미’도 이 기계의 영어 이름에서 따왔는데요. 레코드판을 돌려 소리를 내는 이 기계를 우리말로 뭐라고 할까요?', '축음기', ['그라모폰', '그래머폰', '유성기'], '축음기는 영어로 ‘그라모폰(gramophone)’! 그래서 ‘그래미’야.', { ep: '2화 (2018)' }),
+      sa('서울 종로구 부암동에는 흥선대원군이 별장으로 썼던 곳이 있어요. ‘돌(石)이 언덕(坡)을 이룬다’는 뜻의 흥선대원군 호를 딴 이 정자의 이름은 무엇일까요?', '석파정', [], '흥선대원군의 호가 ‘석파’라서 석파정이야.', { ep: '2019년 11월' }),
+      sa('우리 몸에서 가장 단단한 부분은 뼈가 아니에요. 이의 가장 바깥을 덮고 있는 하얗고 반짝이는 층이 가장 단단한데요. 이 층의 이름은 무엇일까요?', '법랑질', ['에나멜질', '에나멜', '사기질'], '법랑질은 한번 상하면 다시 자라지 않아. 양치 열심히!'),
+      sa('‘시치미를 떼다’의 시치미는 원래 사냥에 쓰던 새의 꽁지에 매다는, 주인 이름을 적은 뿔 이름표였어요. 이 이름표를 떼어 내고 남의 새를 제 것인 척했대요. 이 새는 무엇일까요?', '매', ['사냥매', '송골매', '해동청'], '매사냥에 쓰는 매의 시치미를 떼면 누구 매인지 알 수 없었어.'),
+      sa('피란길에 이 생선을 맛있게 먹은 임금이 ‘은어’라는 멋진 이름을 붙였는데, 나중에 다시 먹어 보니 맛이 없어 “도로 묵이라 하라”고 해서 ‘도루묵’이 됐다는 이야기가 있어요. 이 임금은 누구라고 전해질까요?', '선조', ['선조대왕'], '임진왜란 때 피란 간 선조 임금의 이야기로 전해져.'),
+      sa('24절기 가운데 하나로, 해가 가장 높이 떠서 1년 중 낮이 가장 긴 날이에요. 보통 6월 21일쯤인 이날은 무엇일까요?', '하지', [], '반대로 밤이 가장 긴 날은 12월의 동지야.'),
+      sa('물의 화학식은 H₂O예요. 수소 원자 두 개와 다른 원자 하나가 붙어 있다는 뜻인데요. 여기서 O는 어떤 원소일까요?', '산소', ['oxygen'], 'O는 산소(Oxygen)의 첫 글자야.'),
+      sa('고려 시대인 1377년 청주 흥덕사에서 찍어 낸, 현재 남아 있는 세계에서 가장 오래된 금속활자본이에요. 지금은 프랑스 국립도서관에 있는 이 책의 이름은 무엇일까요?', '직지', ['직지심체요절', '백운화상초록불조직지심체요절', '직지심경'], '구텐베르크 성경보다 70여 년이나 앞서!'),
+      sa('‘이판사판’은 원래 조선 시대 절에서 공부와 수행을 하던 ‘이판’과, 절 살림을 맡던 ‘사판’을 합쳐 부르던 말이에요. 이판과 사판은 모두 누구를 가리켰을까요?', '스님', ['승려', '중'], '스님이 되는 것밖에 길이 없을 만큼 막다른 상황이라는 뜻으로 바뀌었다고 해.'),
+      sa('‘을씨년스럽다’는 말은 1905년 일본에 나라의 외교권을 빼앗긴 이 조약이 맺어진 을사년의 쓸쓸한 분위기에서 나왔다고 해요. 이 조약의 이름은 무엇일까요?', '을사늑약', ['을사조약', '을사보호조약'], '‘늑약’은 억지로 맺은 조약이라는 뜻이야.'),
+      sa('태양계 행성 가운데 태양에서 가장 가까워 낮에는 400℃가 넘고, 1년이 지구 날짜로 88일밖에 안 되는 가장 작은 행성은 무엇일까요?', '수성', [], '수·금·지·화·목·토·천·해! 수성이 맨 앞이야.'),
+      mc('나라에서 공을 세운 사람에게 상으로 ‘금일봉’을 준다고 해요. 금일봉의 ‘금일’은 ‘오늘’이라는 뜻이 아닌데요. 그렇다면 금일봉의 ‘금’은 무슨 뜻일까요?', '돈', ['오늘', '금요일', '황금색 종이'], '금일봉(金一封)은 돈(金)을 한(一) 봉투(封)에 넣었다는 뜻이야.', { ep: '41회' }),
+      mc('영화 광고에 ‘절찬 상영 중’이라는 말이 자주 나와요. 여기서 ‘절찬’은 무슨 뜻일까요?', '지극히 칭찬함', ['절반만 찬성함', '끊임없이 상영함', '절에서 칭찬함'], '절찬(絶讚)은 더할 나위 없이 칭찬한다는 뜻이야.', { ep: '2019년 7월' }),
+      mc('우리나라에는 이름이 재미있는 식물이 많아요. 다음 중 실제로는 존재하지 않는 식물 이름은 무엇일까요?', '민머리씨방', ['홀아비꽃대', '노루오줌', '도둑놈의갈고리'], '홀아비꽃대·노루오줌·도둑놈의갈고리는 모두 진짜 우리 들꽃이야!', { ep: '용산 편' }),
+      mc('딱 알맞은 것을 ‘안성맞춤’이라고 해요. 경기도 안성에서 주문해 만든 이 물건이 꼭 맞고 좋았다는 데서 나온 말인데요. 이 물건은 무엇일까요?', '놋그릇', ['짚신', '부채', '도자기'], '안성 유기(놋그릇)는 주문하는 사람에게 꼭 맞게 만들어 줘서 유명했어.')
+    ]
+  };
+
+  window.QUIZ_DATA = [
+    { id: 'capital', name: '나라 수도', sub: '세계 여행 떠나기', theme: 'blue', levels: capital },
+    { id: 'uquiz', name: '유퀴즈', sub: '온 더 블럭 상식', theme: 'yellow', levels: uquiz },
+    { id: 'nonsense', name: '넌센스', sub: '머리를 말랑하게', theme: 'mint', levels: nonsense },
+    { id: 'flag', name: '세계 국기', sub: '깃발 보고 맞히기', theme: 'purple', levels: flags }
+  ];
+})();
+
+</script>
+<script>
+/* ===== app.js ===== */
+/* 퀴즈몽 — 화면 전환과 게임 로직 */
+{
+  const DATA = window.QUIZ_DATA;
+  const app = document.getElementById('app');
+
+  // ---------- 상수 ----------
+  const LEVELS = [
+    { k: 'easy', name: '초급', n: 1 },
+    { k: 'medium', name: '중급', n: 2 },
+    { k: 'hard', name: '고급', n: 3 }
+  ];
+  const LEVEL_DESC = {
+    easy: '가볍게 몸풀기! 누구나 할 수 있어',
+    medium: '조금 더 생각해 봐! 할 수 있지?',
+    hard: '진짜 실력 발휘! 퀴즈 박사 도전'
+  };
+  const CAT_DESC = {
+    capital: '세계 여러 나라의 수도를 맞혀 봐! 큰 도시가 꼭 수도는 아니야.',
+    uquiz: '방송처럼 재미있는 우리말·상식 문제! 단답형은 직접 써서 답해.',
+    nonsense: '머리를 말랑말랑하게! 정답을 직접 써 봐. 힌트도 있어.',
+    flag: '국기를 보고 어느 나라인지 맞혀 봐! 비슷한 국기를 조심해.'
+  };
+  const ICON = {
+    capital: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="12" fill="#D9EEFF"/><path d="M4 16h24M16 4c4 3.5 5 8 5 12s-1 8.5-5 12M16 4c-4 3.5-5 8-5 12s1 8.5 5 12"/></svg>',
+    uquiz: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="3" width="10" height="16" rx="5" fill="#FFE07A"/><path d="M7 15a9 9 0 0 0 18 0M16 24v5M11 29h10"/></svg>',
+    nonsense: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3a9 9 0 0 0-5 16.5V23h10v-3.5A9 9 0 0 0 16 3z" fill="#A6EDCB"/><path d="M12 27h8M13.5 11.5c0-1.5 1.1-2.5 2.5-2.5s2.5 1 2.5 2.3c0 2.2-2.5 2-2.5 4.2M16 18.6v.1"/></svg>',
+    flag: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 29V4" /><path d="M7 5c4-2 7 2 11 0s6-1 8 0v12c-2-1-4-2-8 0s-7-2-11 0z" fill="#CDBDFF"/></svg>',
+    random: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="24" height="24" rx="6"/><circle cx="11" cy="11" r="1.6" fill="currentColor"/><circle cx="21" cy="11" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/><circle cx="11" cy="21" r="1.6" fill="currentColor"/><circle cx="21" cy="21" r="1.6" fill="currentColor"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    go: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="#FFC531" stroke="#E8A800" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>',
+    fire: '<svg viewBox="0 0 24 24" fill="#FF8A5B" stroke="#E2507F" stroke-width="1.6" stroke-linejoin="round"><path d="M12 22c4.4 0 7-2.9 7-6.6 0-4.3-3.6-6.4-4.4-10.4-2.6 1.6-3.7 4-3.4 6.4-1.3-.7-2-2-2.2-3.4C6.9 10 5 12.6 5 15.4 5 19.1 7.6 22 12 22z"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    retry: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
+  };
+  const FX_COLORS = ['#FF6F9C', '#FFC531', '#3B8FD9', '#2BA97A', '#7B5CE0', '#FF8A5B', '#6FE0B2', '#FFFFFF'];
+
+  // ---------- 저장 ----------
+  const KEY = 'quizmong-v1';
+  const THEME_KEY = 'quizmong-theme';
+  const load = () => {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY));
+      if (s && typeof s === 'object') return Object.assign({ progress: {}, streak: 0, lastDay: '', played: 0 }, s);
+    } catch (e) { /* 저장소를 못 쓰는 환경 */ }
+    return { progress: {}, streak: 0, lastDay: '', played: 0 };
+  };
+  const store = load();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* 무시 */ } };
+  const dayStr = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  function markPlayed() {
+    const today = dayStr(new Date());
+    if (store.lastDay !== today) {
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      store.streak = store.lastDay === dayStr(y) ? (store.streak || 0) + 1 : 1;
+      store.lastDay = today;
+    }
+    store.played = (store.played || 0) + 1;
+    save();
+  }
+  const prog = (cat, lv) => store.progress[cat + '-' + lv] || { best: 0, stars: 0, total: 0 };
+  const catStars = cat => LEVELS.reduce((s, l) => s + prog(cat, l.k).stars, 0);
+  const totalStars = () => DATA.reduce((s, c) => s + catStars(c.id), 0);
+  const unlocked = () => true; // 난이도는 처음부터 모두 열림 (사용자 요청)
+
+  // ---------- 도우미 ----------
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const flagEmoji = code => String.fromCodePoint(...[...code.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65));
+  const levelName = k => LEVELS.find(l => l.k === k).name;
+  const catById = id => DATA.find(c => c.id === id);
+  const starsHTML = (n, max = 3) => '<span class="stars" aria-label="별 ' + n + '개">' +
+    Array.from({ length: max }, (_, i) => '<svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linejoin="round"><path class="' + (i < n ? 'star-on' : 'star-off') + '" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>').join('') + '</span>';
+
+  function mascot(size = 96, mood = 'happy') {
+    const eyes = {
+      happy: '<circle cx="45" cy="64" r="5.5" fill="#3A2E4F"/><circle cx="75" cy="64" r="5.5" fill="#3A2E4F"/><circle cx="47" cy="62" r="1.8" fill="#fff"/><circle cx="77" cy="62" r="1.8" fill="#fff"/>',
+      crown: '<circle cx="45" cy="64" r="5.5" fill="#3A2E4F"/><circle cx="75" cy="64" r="5.5" fill="#3A2E4F"/><circle cx="47" cy="62" r="1.8" fill="#fff"/><circle cx="77" cy="62" r="1.8" fill="#fff"/>',
+      joy: '<path d="M39 66q6-9 12 0M69 66q6-9 12 0" stroke="#3A2E4F" stroke-width="4" fill="none" stroke-linecap="round"/>',
+      sad: '<path d="M39 63l11-4M81 63l-11-4" stroke="#3A2E4F" stroke-width="3.6" stroke-linecap="round"/><circle cx="45" cy="68" r="4.5" fill="#3A2E4F"/><circle cx="75" cy="68" r="4.5" fill="#3A2E4F"/><path d="M84 72q3 6 0 9q-3-3 0-9z" fill="#7CC7FF"/>'
+    }[mood] || '';
+    const mouth = mood === 'sad'
+      ? '<path d="M54 84q6-5 12 0" stroke="#3A2E4F" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
+      : mood === 'joy'
+        ? '<path d="M52 78q8 12 16 0z" fill="#E2507F" stroke="#3A2E4F" stroke-width="3" stroke-linejoin="round"/>'
+        : '<path d="M53 78q3.5 4 7 0q3.5 4 7 0" stroke="#3A2E4F" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+    const crown = mood === 'crown'
+      ? '<path d="M40 22l8 10 12-16 12 16 8-10-3 20H43z" fill="#FFC531" stroke="#E8A800" stroke-width="2.5" stroke-linejoin="round"/><circle cx="60" cy="16" r="3" fill="#FF6F9C"/>'
+      : '';
+    return '<svg class="mascot" width="' + size + '" height="' + size + '" viewBox="0 0 120 120" role="img" aria-label="몽이">' +
+      '<path d="M22 50L26 14l30 22z" fill="#FF9EBD" stroke="#E2507F" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M98 50L94 14 64 36z" fill="#FF9EBD" stroke="#E2507F" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M30 40l-2-16 14 11zM90 40l2-16-14 11z" fill="#FFD3E2"/>' +
+      '<ellipse cx="60" cy="70" rx="44" ry="38" fill="#FFB6CE" stroke="#E2507F" stroke-width="3"/>' +
+      '<ellipse cx="60" cy="80" rx="24" ry="16" fill="#FFE3EE"/>' +
+      eyes +
+      '<ellipse cx="34" cy="78" rx="7" ry="4.5" fill="#FF6F9C" opacity=".45"/><ellipse cx="86" cy="78" rx="7" ry="4.5" fill="#FF6F9C" opacity=".45"/>' +
+      '<path d="M57 72h6l-3 3.5z" fill="#E2507F"/>' + mouth +
+      '<path d="M20 72l12 2M20 80l12-1M100 72l-12 2M100 80l-12-1" stroke="#E2507F" stroke-width="2" stroke-linecap="round"/>' +
+      crown + '</svg>';
+  }
+
+  let toastTimer = 0;
+  function toast(msg) {
+    document.querySelectorAll('.toast').forEach(t => t.remove());
+    const t = document.createElement('div');
+    t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+    document.body.appendChild(t);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.remove(), 1800);
+  }
+
+  let keyHandler = null;
+  function setScreen(html, theme) {
+    stopConfetti();               // 폭죽은 다음 화면에 절대 남기지 않기
+    keyHandler = null;
+    app.className = 't-' + (theme || 'pink');
+    app.innerHTML = '<div class="screen">' + html + '</div>';
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('keydown', e => { if (keyHandler) keyHandler(e); });
+
+  // ---------- 테마 (라이트/다크) ----------
+  const isDark = () => {
+    const t = document.documentElement.dataset.theme;
+    return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  };
+  try { const t = localStorage.getItem(THEME_KEY); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) { /* 무시 */ }
+  function toggleTheme() {
+    const next = isDark() ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* 무시 */ }
+    home();
+  }
+
+  // ---------- 홈 ----------
+  function home() {
+    const cards = DATA.map(c =>
+      '<button class="cat t-' + c.theme + '" data-cat="' + c.id + '">' +
+      '<span class="ico">' + ICON[c.id] + '</span>' +
+      '<span class="name">' + esc(c.name) + '</span>' +
+      '<span class="sub">' + esc(c.sub) + '</span>' +
+      starsHTML(Math.round(catStars(c.id) / 3)) +
+      '</button>').join('');
+    setScreen(
+      '<div class="home-top"><h1 class="logo">퀴즈몽</h1><div class="badges">' +
+      (store.streak ? '<span class="badge" title="연속 출석">' + ICON.fire + store.streak + '일</span>' : '') +
+      '<span class="badge" title="모은 별">' + ICON.star + totalStars() + '</span>' +
+      '<button class="icon-btn" id="theme" aria-label="' + (isDark() ? '밝은 화면으로' : '어두운 화면으로') + '">' + (isDark() ? ICON.sun : ICON.moon) + '</button>' +
+      '</div></div>' +
+      '<div class="hero">' + mascot(104, 'happy') +
+      '<div class="bubble"><span class="big">두근두근! 퀴즈 시간이야!</span><span class="small">안녕, 나는 몽이야! 반가워. 어떤 퀴즈를 풀어 볼까?</span></div></div>' +
+      '<div class="cats">' + cards + '</div>' +
+      '<div class="random"><button class="btn" id="random">' + ICON.random + '랜덤 10문제 도전</button></div>' +
+      '<p class="footer-note">카테고리마다 초급 20 · 중급 15 · 고급 15문제</p>'
+    );
+    app.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => levelSelect(b.dataset.cat)));
+    app.querySelector('#random').addEventListener('click', startRandom);
+    app.querySelector('#theme').addEventListener('click', toggleTheme);
+  }
+
+  // ---------- 난이도 ----------
+  function levelSelect(catId) {
+    const c = catById(catId);
+    const rows = LEVELS.map(l => {
+      const p = prog(c.id, l.k);
+      const n = c.levels[l.k].length;
+      return '<button class="level" data-lv="' + l.k + '"' + (unlocked(c.id, l.k) ? '' : ' disabled') + '>' +
+        '<span class="num">' + l.name.charAt(0) + '</span>' +
+        '<span class="txt"><span class="ttl">' + l.name + ' ' + starsHTML(p.stars) + '</span>' +
+        '<span class="desc">' + n + '문제 · ' + LEVEL_DESC[l.k] + (p.total ? ' · 최고 ' + p.best + '/' + p.total : '') + '</span></span>' +
+        '<span class="go">' + ICON.go + '</span></button>';
+    }).join('');
+    setScreen(
+      '<div class="head"><button class="icon-btn" id="back" aria-label="뒤로">' + ICON.back + '</button><h2>' + esc(c.name) + '<small>난이도를 골라 봐!</small></h2></div>' +
+      '<div class="cat-hero"><span class="ico">' + ICON[c.id] + '</span><p>' + esc(CAT_DESC[c.id]) + '</p></div>' +
+      '<div class="levels">' + rows + '</div>',
+      c.theme
+    );
+    app.querySelector('#back').addEventListener('click', home);
+    app.querySelectorAll('[data-lv]').forEach(b => b.addEventListener('click', () => startQuiz(c.id, b.dataset.lv)));
+  }
+
+  // ---------- 게임 상태 ----------
+  let S = null;
+  const prep = (q, cat, lv) => Object.assign({}, q, { cat, lv, opts: q.type === 'short' ? null : shuffle([q.a].concat(q.w)) });
+
+  function startQuiz(catId, lv) {
+    const c = catById(catId);
+    S = { mode: 'normal', catId, lv, theme: c.theme, list: shuffle(c.levels[lv]).map(q => prep(q, c, lv)) };
+    begin();
+  }
+  function startRandom() {
+    const pool = [];
+    DATA.forEach(c => ['easy', 'medium'].forEach(lv => c.levels[lv].forEach(q => pool.push(prep(q, c, lv)))));
+    S = { mode: 'random', theme: 'pink', list: shuffle(pool).slice(0, 10) };
+    begin();
+  }
+  function retryWrong() {
+    const prev = S;
+    S = Object.assign({}, prev, { mode: 'retry', prevMode: prev.mode, list: shuffle(prev.wrong).map(q => prep(q, q.cat, q.lv)) });
+    begin();
+  }
+  function begin() {
+    Object.assign(S, { i: 0, correct: 0, wrong: [], start: Date.now() });
+    play();
+  }
+
+  // ---------- 문제 풀기 ----------
+  function play() {
+    const q = S.list[S.i];
+    const total = S.list.length;
+    S.answered = false; S.hint = 0;
+    const long = q.q.length > 44;
+    const epChip = q.ep ? '<span class="chip ep">방송 기출' + (q.ep === true ? '' : ' · ' + esc(q.ep)) + '</span>' : '';
+    const answer = q.type === 'short'
+      ? '<div class="short" id="sform">' +
+        '<div class="row"><input id="sin" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" placeholder="정답을 써 봐!" aria-label="정답 입력" maxlength="40">' +
+        '<button class="btn theme submit" type="button" id="submit">확인</button></div>' +
+        '<div class="hint" id="hint" aria-live="polite"></div>' +
+        '<div class="aux"><button class="btn ghost" type="button" id="hintBtn">힌트 보기</button><button class="btn ghost" type="button" id="giveup">모르겠어요</button></div>' +
+        '</div>'
+      : '<div class="opts">' + q.opts.map((o, k) => '<button class="opt" data-o="' + k + '"><span class="k">' + (k + 1) + '</span><span>' + esc(o) + '</span></button>').join('') + '</div>';
+    setScreen(
+      '<div class="topbar"><button class="icon-btn" id="quit" aria-label="그만하기">' + ICON.close + '</button>' +
+      '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + S.i + '"><span style="width:' + (S.i / total * 100) + '%"></span></div>' +
+      '<span class="count">' + (S.i + 1) + '/' + total + '</span></div>' +
+      '<div class="chips t-' + q.cat.theme + '"><span class="chip">' + esc(q.cat.name) + '</span><span class="chip">' + levelName(q.lv) + '</span>' + epChip +
+      (S.mode === 'retry' ? '<span class="chip">다시 풀기</span>' : '') +
+      '<span class="score">맞힌 개수 <b>' + S.correct + '</b></span></div>' +
+      '<div class="qcard">' + (q.f ? '<div class="flag" role="img" aria-label="국기">' + flagEmoji(q.f) + '</div>' : '') +
+      '<p class="qtext' + (long ? ' long' : '') + '">' + esc(q.q) + '</p></div>' +
+      '<div id="answer">' + answer + '</div><div id="feedback" class="feedback"></div>',
+      q.cat.theme
+    );
+    app.querySelector('#quit').addEventListener('click', () => {
+      if (S.i === 0 && !S.answered) return S.mode === 'normal' ? levelSelect(S.catId) : home();
+      // confirm() 대신 두 번 누르기: 미리보기 창(iframe)에서는 confirm 창이 막힐 수 있음
+      if (S.quitArmed && Date.now() - S.quitArmed < 2500) return home();
+      S.quitArmed = Date.now();
+      toast('한 번 더 누르면 그만해. 푼 건 저장되지 않아!');
+    });
+    if (q.type === 'short') {
+      const inp = app.querySelector('#sin');
+      // <form> 대신 버튼·Enter 키로 제출: 미리보기 창(iframe)에서는 폼 제출이 막힐 수 있음
+      const submit = () => {
+        if (S.answered) return;
+        const v = inp.value.trim();
+        if (!v) { toast('정답을 먼저 써 줘!'); inp.focus(); return; }
+        answerShort(v, false);
+      };
+      app.querySelector('#submit').addEventListener('click', submit);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); submit(); } });
+      app.querySelector('#hintBtn').addEventListener('click', showHint);
+      app.querySelector('#giveup').addEventListener('click', () => { if (!S.answered) answerShort('', true); });
+      setTimeout(() => inp.focus({ preventScroll: true }), 50);
+    } else {
+      app.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => answerMC(+b.dataset.o)));
+      keyHandler = e => {
+        if (!S.answered && /^[1-4]$/.test(e.key) && q.opts[+e.key - 1] !== undefined) answerMC(+e.key - 1);
+      };
+    }
+  }
+
+  const norm = s => String(s).toLowerCase().replace(/[\s.,!?~'"‘’“”·\-()]/g, '');
+  const isRight = (q, v) => { const n = norm(v); return [q.a].concat(q.alt || []).some(x => norm(x) === n); };
+
+  function showHint() {
+    if (S.answered) return;
+    const q = S.list[S.i];
+    const chars = [...q.a.replace(/\s/g, '')];
+    S.hint = Math.min(S.hint + 1, Math.max(chars.length - 1, 1));
+    const shown = chars.slice(0, S.hint).join('') + '○'.repeat(Math.max(chars.length - S.hint, 0));
+    app.querySelector('#hint').textContent = chars.length + '글자 · ' + shown;
+  }
+
+  function answerShort(v, gaveUp) {
+    const q = S.list[S.i];
+    const ok = !gaveUp && isRight(q, v);
+    const inp = app.querySelector('#sin');
+    S.answered = true;
+    inp.disabled = true;
+    inp.classList.add(ok ? 'right' : 'wrong');
+    app.querySelectorAll('#sform button').forEach(b => { b.disabled = true; });
+    finish(ok, inp);
+  }
+
+  function answerMC(k) {
+    if (S.answered) return;
+    S.answered = true;
+    const q = S.list[S.i];
+    const btns = [...app.querySelectorAll('.opt')];
+    const ok = q.opts[k] === q.a;
+    btns.forEach((b, j) => {
+      b.disabled = true;
+      if (q.opts[j] === q.a) b.classList.add('right');
+      else if (j === k) b.classList.add('wrong');
+      else b.classList.add('dim');
+    });
+    finish(ok, btns[k]);
+  }
+
+  const CHEERS = ['정답이야! 대단해!', '딩동댕! 맞았어!', '우와, 천재 아니야?', '최고야! 맞혔어!', '척척박사 등장!'];
+  function finish(ok, el) {
+    const q = S.list[S.i];
+    if (ok) S.correct++; else S.wrong.push(q);
+    app.querySelector('.score b').textContent = S.correct;
+    const bar = app.querySelector('.bar span');
+    bar.style.width = ((S.i + 1) / S.list.length * 100) + '%';
+    const last = S.i === S.list.length - 1;
+    const title = ok ? CHEERS[Math.floor(Math.random() * CHEERS.length)] : '아쉬워! 정답은 ‘' + q.a + '’야.';
+    const fb = app.querySelector('#feedback');
+    fb.innerHTML =
+      '<div class="say">' + mascot(76, ok ? 'joy' : 'sad') +
+      '<div class="bubble"><span class="big ' + (ok ? 'ok' : 'no') + '">' + esc(title) + '</span>' +
+      (q.e ? '<p>' + esc(q.e) + '</p>' : '') + '</div></div>' +
+      '<button class="btn theme" id="next">' + (last ? '결과 보기' : '다음 문제') + ICON.go + '</button>';
+    const next = fb.querySelector('#next');
+    next.addEventListener('click', () => { if (last) result(); else { S.i++; play(); } });
+    keyHandler = e => { if (e.key === 'Enter' && document.activeElement !== next) { e.preventDefault(); next.click(); } };
+    if (ok && el) {
+      const r = el.getBoundingClientRect();
+      confetti(r.left + r.width / 2, r.top + r.height / 2);
+    }
+    setTimeout(() => {
+      next.focus({ preventScroll: true });
+      fb.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+    }, 60);
+  }
+
+  // ---------- 결과 ----------
+  function result() {
+    const total = S.list.length;
+    const rate = S.correct / total;
+    const stars = rate >= 0.9 ? 3 : rate >= 0.7 ? 2 : rate >= 0.5 ? 1 : 0;
+    const sec = Math.round((Date.now() - S.start) / 1000);
+    const time = sec >= 60 ? Math.floor(sec / 60) + '분 ' + (sec % 60) + '초' : sec + '초';
+    let isBest = false;
+    if (S.mode === 'normal') {
+      const key = S.catId + '-' + S.lv;
+      const p = prog(S.catId, S.lv);
+      isBest = S.correct > p.best;
+      store.progress[key] = { best: Math.max(p.best, S.correct), stars: Math.max(p.stars, stars), total };
+    }
+    if (S.mode !== 'retry') markPlayed(); else save();
+
+    const mood = stars === 3 ? 'crown' : stars >= 1 ? 'joy' : 'sad';
+    const msg = stars === 3 ? '완벽해! 퀴즈 왕이야!' : stars === 2 ? '정말 잘했어!' : stars === 1 ? '좋아, 조금만 더!' : '괜찮아, 다시 해 보자!';
+    const lvIdx = S.mode === 'normal' ? LEVELS.findIndex(l => l.k === S.lv) : -1;
+    const nextLv = lvIdx >= 0 && lvIdx < 2 ? LEVELS[lvIdx + 1] : null;
+    const sub = S.mode === 'random' ? '랜덤 10문제' : S.mode === 'retry' ? '틀린 문제 다시 풀기' : esc(catById(S.catId).name) + ' · ' + levelName(S.lv);
+    const wrongList = S.wrong.length
+      ? '<div class="wrong-list"><h3>틀린 문제 ' + S.wrong.length + '개</h3><ol>' +
+        S.wrong.map(q => '<li>' + (q.f ? '<span class="fl">' + flagEmoji(q.f) + '</span>' : '') + esc(q.q) + '<span class="ans">정답: ' + esc(q.a) + '</span></li>').join('') +
+        '</ol></div>'
+      : '';
+    const btns = [];
+    if (nextLv) btns.push('<button class="btn theme" id="nextLv">' + ICON.up + nextLv.name + ' 도전하기</button>');
+    if (S.wrong.length) btns.push('<button class="btn' + (nextLv ? ' ghost' : ' theme') + '" id="retryW">' + ICON.retry + '틀린 문제 다시 풀기</button>');
+    btns.push('<button class="btn ghost" id="again">' + ICON.retry + '처음부터 다시</button>');
+    btns.push('<button class="btn ghost" id="toHome">' + ICON.home + '다른 퀴즈 하기</button>');
+
+    setScreen(
+      '<div class="result">' + mascot(120, mood) +
+      '<h2>' + msg + '</h2><p style="margin:0;color:var(--muted)">' + sub + (S.mode === 'retry' ? ' (기록은 저장되지 않아)' : '') + '</p>' +
+      '<div class="bigstars">' + starsHTML(stars) + '</div>' +
+      '<div class="stats"><div class="stat"><b>' + S.correct + '/' + total + '</b><span>맞힌 문제</span></div>' +
+      '<div class="stat"><b>' + Math.round(rate * 100) + '%</b><span>정답률</span></div>' +
+      '<div class="stat"><b>' + time + '</b><span>걸린 시간</span></div></div>' +
+      (isBest ? '<p class="jua" style="color:var(--tacc);font-size:19px;margin:-6px 0 16px">최고 기록 달성!</p>' : '') +
+      wrongList + '<div class="actions">' + btns.join('') + '</div></div>',
+      S.theme
+    );
+    if (stars === 3) setTimeout(() => confetti(innerWidth / 2, innerHeight * 0.3), 150);
+    const on = (id, fn) => { const b = app.querySelector('#' + id); if (b) b.addEventListener('click', fn); };
+    on('nextLv', () => startQuiz(S.catId, nextLv.k));
+    on('retryW', retryWrong);
+    on('again', () => {
+      const mode = S.mode === 'retry' ? S.prevMode : S.mode;
+      if (mode === 'random') startRandom(); else startQuiz(S.catId, S.lv);
+    });
+    on('toHome', home);
+  }
+
+  // ---------- 폭죽 ----------
+  // 고정 캔버스 오버레이. 동작 줄이기 설정과 상관없이 항상 터짐 (사용자 요청).
+  let fx = null;
+  function stopConfetti() {
+    if (!fx) return;
+    cancelAnimationFrame(fx.raf);
+    clearTimeout(fx.timers.pop);
+    fx.timers.launch.forEach(clearTimeout);
+    fx.canvas.remove();
+    fx = null;
+  }
+  function confetti(x, y) {
+    stopConfetti();
+    const canvas = document.createElement('canvas');
+    canvas.className = 'fx';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(canvas);
+    const W = innerWidth, H = innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const pick = () => FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
+    const paper = [], sparks = [], rockets = [];
+    for (let i = 0; i < 80; i++) {
+      const ang = rnd(-Math.PI * 0.95, -Math.PI * 0.05), sp = rnd(5, 14);
+      paper.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, w: rnd(6, 11), h: rnd(4, 8), rot: rnd(0, 6.28), vr: rnd(-0.3, 0.3), c: pick(), round: Math.random() < 0.3, life: 0, max: rnd(70, 110) });
+    }
+    const timers = { launch: [], pop: 0 };
+    let launched = 0;
+    [0, 220, 420].forEach((d, i) => {
+      timers.launch.push(setTimeout(() => {
+        const tx = W * (0.22 + 0.28 * i) + rnd(-30, 30);
+        const ty = H * rnd(0.16, 0.32);
+        rockets.push({ x: tx, y: H + 10, vy: -Math.sqrt(2 * 0.18 * (H + 10 - ty)), ty, c: pick() });
+        launched++;
+      }, d));
+    });
+    function burst(r) {
+      const n = 60, c2 = pick();
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + rnd(-0.05, 0.05), sp = rnd(2.5, 6.5);
+        sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: Math.random() < 0.5 ? r.c : c2, life: 0, max: rnd(50, 80) });
+      }
+    }
+    function tick() {
+      ctx.clearRect(0, 0, W, H);
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.y += r.vy; r.vy += 0.18;
+        ctx.fillStyle = r.c;
+        ctx.beginPath(); ctx.arc(r.x, r.y, 3.2, 0, 6.28); ctx.fill();
+        ctx.globalAlpha = 0.45; ctx.fillRect(r.x - 1.2, r.y + 3, 2.4, 14); ctx.globalAlpha = 1;
+        if (r.vy >= 0 || r.y <= r.ty) { burst(r); rockets.splice(i, 1); }
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.vx *= 0.97; s.vy = s.vy * 0.97 + 0.06; s.x += s.vx; s.y += s.vy; s.life++;
+        const a = 1 - s.life / s.max;
+        if (a <= 0) { sparks.splice(i, 1); continue; }
+        ctx.globalAlpha = a; ctx.fillStyle = s.c;
+        ctx.beginPath(); ctx.arc(s.x, s.y, 2.6, 0, 6.28); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      for (let i = paper.length - 1; i >= 0; i--) {
+        const p = paper[i];
+        p.vx *= 0.985; p.vy += 0.32; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life++;
+        const a = Math.min(1, (p.max - p.life) / 20);
+        if (a <= 0 || p.y > H + 20) { paper.splice(i, 1); continue; }
+        ctx.globalAlpha = a; ctx.fillStyle = p.c;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, 6.28); ctx.fill(); }
+        else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.rot * 1.5)) + 1);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+      if (launched === 3 && !rockets.length && !sparks.length && !paper.length) { stopConfetti(); return; }
+      fx.raf = requestAnimationFrame(tick);
+    }
+    fx = { canvas, raf: 0, timers };
+    timers.pop = setTimeout(stopConfetti, 4500); // 안전장치
+    fx.raf = requestAnimationFrame(tick);
+  }
+
+  // 시작
+  home();
+}
+
+</script>
+</body>
+</html>

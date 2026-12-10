@@ -218,12 +218,12 @@
     const long = q.q.length > 44;
     const epChip = q.ep ? '<span class="chip ep">방송 기출' + (q.ep === true ? '' : ' · ' + esc(q.ep)) + '</span>' : '';
     const answer = q.type === 'short'
-      ? '<form class="short" id="sform" autocomplete="off">' +
-        '<div class="row"><input id="sin" type="text" inputmode="text" enterkeyhint="done" placeholder="정답을 써 봐!" aria-label="정답 입력" maxlength="40">' +
-        '<button class="btn theme submit" type="submit">확인</button></div>' +
+      ? '<div class="short" id="sform">' +
+        '<div class="row"><input id="sin" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" placeholder="정답을 써 봐!" aria-label="정답 입력" maxlength="40">' +
+        '<button class="btn theme submit" type="button" id="submit">확인</button></div>' +
         '<div class="hint" id="hint" aria-live="polite"></div>' +
         '<div class="aux"><button class="btn ghost" type="button" id="hintBtn">힌트 보기</button><button class="btn ghost" type="button" id="giveup">모르겠어요</button></div>' +
-        '</form>'
+        '</div>'
       : '<div class="opts">' + q.opts.map((o, k) => '<button class="opt" data-o="' + k + '"><span class="k">' + (k + 1) + '</span><span>' + esc(o) + '</span></button>').join('') + '</div>';
     setScreen(
       '<div class="topbar"><button class="icon-btn" id="quit" aria-label="그만하기">' + ICON.close + '</button>' +
@@ -239,17 +239,22 @@
     );
     app.querySelector('#quit').addEventListener('click', () => {
       if (S.i === 0 && !S.answered) return S.mode === 'normal' ? levelSelect(S.catId) : home();
-      if (confirm('그만할까? 지금까지 푼 건 저장되지 않아.')) home();
+      // confirm() 대신 두 번 누르기: 미리보기 창(iframe)에서는 confirm 창이 막힐 수 있음
+      if (S.quitArmed && Date.now() - S.quitArmed < 2500) return home();
+      S.quitArmed = Date.now();
+      toast('한 번 더 누르면 그만해. 푼 건 저장되지 않아!');
     });
     if (q.type === 'short') {
       const inp = app.querySelector('#sin');
-      app.querySelector('#sform').addEventListener('submit', e => {
-        e.preventDefault();
+      // <form> 대신 버튼·Enter 키로 제출: 미리보기 창(iframe)에서는 폼 제출이 막힐 수 있음
+      const submit = () => {
         if (S.answered) return;
         const v = inp.value.trim();
         if (!v) { toast('정답을 먼저 써 줘!'); inp.focus(); return; }
         answerShort(v, false);
-      });
+      };
+      app.querySelector('#submit').addEventListener('click', submit);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); submit(); } });
       app.querySelector('#hintBtn').addEventListener('click', showHint);
       app.querySelector('#giveup').addEventListener('click', () => { if (!S.answered) answerShort('', true); });
       setTimeout(() => inp.focus({ preventScroll: true }), 50);

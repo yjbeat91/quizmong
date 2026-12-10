@@ -51,7 +51,13 @@ app.js       화면 전환과 게임 로직 (한 개의 { } 블록, 전역 오�
 data.js      문제 데이터 → window.QUIZ_DATA
 README.md    사용자용 간단 소개
 AGENTS.md    이 문서
+gemini/퀴즈몽.html   위 세 파일을 하나로 합친 파일 (Gemini Canvas용, 직접 고치지 말 것)
+gemini/사용법.md     Gemini Canvas에 넣는 방법과 붙여 넣을 요청문
+tools/build-single.py  gemini/퀴즈몽.html 다시 만들기: `python3 tools/build-single.py`
 ```
+
+> index.html·data.js·app.js를 고치면 **꼭 `python3 tools/build-single.py`를 다시 실행**해서 gemini/퀴즈몽.html도 맞춰 주세요.
+> 미리보기 iframe(Gemini Canvas 등)에서도 돌아가도록 `confirm()`·`alert()`·`<form>` 제출을 쓰지 않아요. 그만하기(X)는 2.5초 안에 두 번 누르기, 단답형은 ‘확인’ 버튼이나 Enter(한글 조합 중 제외)로 제출해요.
 
 ### app.js 구성 (위에서부터)
 
@@ -159,6 +165,7 @@ window.QUIZ_DATA = [
 - 난이도는 **모두 처음부터 열림** (예전 잠금 규칙은 사용자 요청으로 없앰)
 - 최고 기록·별은 카테고리×난이도별로 저장, 홈 오른쪽 위에 모은 별 합계
 - 연속 출석: 날짜가 어제와 이어지면 +1 (`store.streak`)
+- 문제 푸는 중 X: 한 번 누르면 안내, 2.5초 안에 한 번 더 누르면 홈으로 (첫 문제에 답하기 전이면 바로 나감)
 - 결과 화면: 다음 단계 도전 / 틀린 문제 다시 풀기(기록 저장 안 함) / 처음부터 / 다른 퀴즈
 - 문제 순서와 보기 순서는 매번 섞음
 - 하트(목숨)는 시안에 있었지만 앱에서는 뺌 (끝까지 못 푸는 문제 때문), 대신 맞힌 개수 표시
