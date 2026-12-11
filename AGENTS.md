@@ -54,6 +54,8 @@ AGENTS.md    이 문서
 gemini/퀴즈몽.html   위 세 파일을 하나로 합친 파일 (Gemini Canvas용, 직접 고치지 말 것)
 gemini/사용법.md     Gemini Canvas에 넣는 방법과 붙여 넣을 요청문
 tools/build-single.py  gemini/퀴즈몽.html 다시 만들기: `python3 tools/build-single.py`
+apps-script/Code.gs    Google Apps Script 웹 앱용 doGet() (HTML 파일 'index' = gemini/퀴즈몽.html)
+apps-script/사용법.md   Apps Script에 넣고 웹 앱으로 배포하는 순서
 ```
 
 > index.html·data.js·app.js를 고치면 **꼭 `python3 tools/build-single.py`를 다시 실행**해서 gemini/퀴즈몽.html도 맞춰 주세요.
